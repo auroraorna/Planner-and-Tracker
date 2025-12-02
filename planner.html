@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ultimate Interactive Student Planner V3</title>
+<style>
+/* * === Grown-Up Brown & Teal Aesthetic Palette === */
+:root {
+  --bg-color: #FDFBF5; /* Aesthetic Off-White/Cream */
+  --accent-primary: #70A3A0; /* Muted Teal (Progress Fill) */
+  --accent-secondary: #EFEAE4; /* Light Taupe/Beige (Card Backgrounds) */
+  --accent-highlight: #006A6F; /* Deep Teal/Emerald (Titles, Main Accent) */
+  --text-color: #4A3732; /* Deep Brown/Charcoal */
+  --shadow: 0 8px 20px rgba(74, 55, 50, 0.1); /* Deeper, brown-tinted shadow */
+  --font-family: 'Georgia', serif; /* Sophisticated look */
+  /* Heatmap Colors */
+  --color-done: var(--accent-primary); 
+  --color-not-done: var(--accent-secondary); 
+  --color-future: #f3f3f3;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+
+/* === Header Quote === */
+.motivational-quote-bar {
+  background-color: var(--accent-highlight);
+  padding: 15px 10px;
+  text-align: center;
+  color: white;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* === Layout (Flexbox) === */
+.planner-layout {
+  display: flex;
+  max-width: 1400px;
+  margin: 20px auto;
+  gap: 20px;
+  padding: 0 10px;
+}
+.left-sidebar, .right-sidebar {
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* General Card Styles */
+.widget-card, .content-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--accent-secondary);
+}
+
+h2 {
+  color: var(--accent-highlight);
+  border-bottom: 2px solid var(--accent-secondary);
+  padding-bottom: 5px;
+  margin-top: 0;
+  font-size: 1.4em;
+}
+
+/* === Time/Weather Styles === */
+.big-text {
+  font-size: 2em;
+  font-weight: bold;
+  color: var(--text-color);
+  text-align: center;
+}
+
+/* === Calendar Widget === */
+#calendar-widget {
+  font-size: 0.85em;
+}
+.calendar-header {
+  text-align: center;
+  font-weight: bold;
+  color: var(--accent-highlight);
+  margin-bottom: 10px;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.day-name {
+  font-weight: bold;
+  color: var(--text-color);
+  padding: 2px 0;
+}
+.calendar-grid > div {
+    min-height: 25px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.day-number {
+  padding: 5px 2px;
+  border-radius: 4px;
+}
+.day-number.current-month {
+  background-color: var(--accent-secondary);
+}
+.day-number.today {
+  background-color: var(--accent-primary);
+  color: white; 
+  font-weight: bold;
+  border: 2px solid var(--accent-highlight);
+}
+
+
+/* === Task Lists & Buttons (Fixed Checkbox Interaction) === */
+ul { list-style: none; padding: 0; }
+li {
+  margin-bottom: 8px;
+  padding: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+li span.task-text-wrapper {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+}
+li input[type="checkbox"] { 
+    margin-right: 10px; 
+    accent-color: var(--accent-highlight); 
+    cursor: pointer; 
+}
+li span.task-text { 
+    padding-right: 10px;
+    cursor: pointer;
+}
+li span.task-text span[contenteditable="true"] {
+    display: inline-block;
+    padding: 0;
+}
+.completed .task-text span { text-decoration: line-through; color: #999; }
+
+.add-btn, .delete-task-btn, .control-btn, .subject-control-btn {
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 5px;
+  transition: background-color 0.2s;
+}
+
+.delete-task-btn {
+  background-color: #ccbba2; 
+  color: var(--text-color);
+  font-size: 0.8em;
+  padding: 2px 6px;
+  margin-top: 0;
+  border-radius: 4px;
+}
+
+.add-btn:hover, .control-btn:hover, .subject-control-btn:hover { background-color: #558784; }
+
+/* === Progress Bars General === */
+.progress-bar-shell {
+  background-color: var(--accent-secondary);
+  height: 15px;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 5px 0 10px;
+  position: relative; 
+}
+.progress-fill {
+  height: 100%;
+  background-color: var(--accent-primary);
+  transition: width 0.4s ease;
+}
+.progress-bar-shell span {
+    position: absolute; 
+    top: 0; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    color: var(--text-color); 
+    font-weight: bold; 
+    font-size: 0.8em; 
+    line-height: 15px; 
+    text-shadow: 0 0 2px white;
+    z-index: 2; 
+}
+
+/* === Reading Desk Aesthetic (omitted for brevity, assume present) === */
+#pages-read-tracker {
+  text-align: center;
+  background-color: var(--accent-secondary);
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0; 
+}
+.pages-control { margin-bottom: 15px; }
+.reading-desk-area {
+  background-color: #9C7749; 
+  padding: 20px 0 15px; 
+  border-radius: 0 0 15px 15px;
+  margin: 10px -20px -1px; 
+  position: relative;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.book-icon-progress {
+  width: 100px; 
+  height: 70px;
+  margin: 15px auto 10px;
+  background-color: white; 
+  border: 3px solid var(--text-color); 
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 6px 6px 0px rgba(74, 55, 50, 0.2); 
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+}
+.progress-fill-area { 
+  height: 100%; 
+  background-color: var(--accent-primary); 
+  transition: width 0.4s ease;
+  position: absolute;
+  left: 0; 
+  top: 0;
+  opacity: 0.85; 
+}
+.progress-overlay-text { 
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  color: var(--text-color); 
+  font-weight: bold;
+  text-shadow: 0 0 5px white;
+  z-index: 3;
+  font-size: 1.1em;
+}
+#reading-motif {
+    font-size: 2.5em; 
+    margin-bottom: 10px;
+    line-height: 1;
+}
+
+/* === Subject Overview (Main Page Visualization) === */
+.subject-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 15px;
+  padding: 5px 0;
+  border-bottom: 1px dashed #ccc;
+}
+.subject-name-display { 
+    flex-basis: 150px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.subject-progress-area { flex-grow: 1; position: relative; } 
+.subpage-link { text-decoration: none; color: white; background-color: var(--accent-highlight); padding: 4px 8px; border-radius: 5px; margin-left: 10px; }
+.subject-controls { display: flex; gap: 5px; }
+
+
+/* --- Task Detail/Heatmap Styles --- */
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.back-btn {
+    background-color: var(--text-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.history-meta p {
+    display: inline-block;
+    margin-right: 20px;
+    font-size: 0.9em;
+}
+
+.history-grid-container {
+    padding: 10px;
+    background-color: var(--accent-secondary);
+    border-radius: 10px;
+    margin-top: 20px;
+}
+.history-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    font-weight: bold;
+    color: var(--text-color);
+    text-align: center;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #ccc;
+}
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); 
+  gap: 4px;
+  padding: 10px 0;
+  font-size: 0.75em;
+  text-align: center;
+}
+.history-day {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+  transition: background-color 0.2s, transform 0.1s;
+}
+.history-day:hover {
+    transform: scale(1.05);
+}
+.history-done {
+  background-color: var(--color-done); 
+  color: white;
+  font-weight: bold;
+}
+.history-not-done {
+  background-color: var(--color-not-done);
+  color: var(--text-color);
+}
+.history-future {
+    background-color: var(--color-future);
+    color: #aaa;
+    cursor: not-allowed;
+}
+.history-day-date {
+    font-size: 0.9em;
+    line-height: 1.1;
+}
+
+/* --- Subpage Display Fix --- */
+#task-detail-page,
+#subject-detail-page {
+  display: none; 
+}
+.chapter-header {
+    display: grid;
+    grid-template-columns: 0.5fr 3fr 1fr 1fr 1.5fr 0.5fr;
+    font-weight: bold;
+    border-bottom: 2px solid var(--accent-secondary);
+    padding-bottom: 10px;
+    margin-top: 20px;
+    text-align: center;
+    align-items: center;
+    font-size: 0.9em;
+}
+.chapter-item {
+    display: grid;
+    grid-template-columns: 0.5fr 3fr 1fr 1fr 1.5fr 0.5fr;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+    text-align: center;
+}
+.chapter-item input[type="checkbox"] { margin: 0 auto; }
+.chapter-name-display { text-align: left; }
+.time-input { width: 80%; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="motivational-quote-bar">
+  <p id="quote-display">Loading quote...</p>
+</header>
+
+<main class="planner-layout" id="main-page">
+  <aside class="sidebar left-sidebar">
+    <div id="local-time" class="widget-card">
+      <h2> Local Time</h2>
+      <p id="time-display" class="big-text">--:--</p>
+    </div>
+    <div id="calendar-widget" class="widget-card">
+      <h2> Calendar</h2>
+      <div id="calendar-view"></div>
+    </div>
+    <div id="weather" class="widget-card">
+      <h2> Weather</h2>
+      <p id="weather-display" class="big-text">--°C</p>
+      <p style="text-align: center; font-style: italic;">(Static Placeholder)</p>
+    </div>
+    <div id="tbr-list" class="widget-card">
+      <h2> Books To Be Read (TBR)</h2>
+      <select id="active-book-select" onchange="setActiveBook(this.value)" style="width: 100%; padding: 5px; border-radius: 5px; margin-bottom: 10px;">
+        <option value="">Select Active Book</option>
+      </select>
+      <ul id="tbr-items"></ul>
+      <button class="add-btn" onclick="addBook()">Add Book</button>
+    </div>
+  </aside>
+
+  <section class="main-content">
+    <div id="daily-tasks" class="content-card">
+      <h2> Daily Task Tracker</h2>
+      <ul id="daily-checklist"></ul>
+      <div class="progress-container">
+        <p>
+          <span id="daily-progress-text">Daily Progress: 0/0 Tasks Completed</span>
+          <span id="daily-motivation" style="font-style: italic; color: var(--accent-highlight); margin-left: 10px;">Keep going! You're making progress.</span>
+        </p>
+        <div class="progress-bar-shell"><div id="daily-progress-bar" class="progress-fill" style="width: 0%;"></div></div>
+      </div>
+      <button class="add-btn" onclick="addTask('daily')">Add New Daily Task</button>
+    </div>
+
+    <div id="pages-read-tracker" class="content-card">
+      <h2> Daily Reading Goal</h2>
+      <div class="pages-control">
+        <button id="minus-pages" class="control-btn">-</button>
+        <span id="page-count-display">0</span> / 10 Pages Read
+        <button id="plus-pages" class="control-btn">+</button>
+      </div>
+      <p style="font-style: italic; font-size: 0.9em; margin-top: 5px;">Active Book: <span id="active-book-name">None Selected</span></p>
+      
+      <div class="reading-desk-area">
+          <span id="reading-motif">📖</span> 
+          <div class="book-icon-progress">
+              <div id="balloon-fill" class="progress-fill-area" style="width: 0%;"></div>
+              <div id="balloon-count-overlay" class="progress-overlay-text">0/10</div>
+          </div>
+          <p style="color: white; font-size: 0.8em; margin: 0; padding-top: 5px; font-weight: bold; text-shadow: 1px 1px 1px var(--text-color);">*A chapter a day keeps the delay away.*</p>
+      </div>
+      
+    </div>
+
+    <div id="subject-overview" class="content-card">
+      <h2> Subject Progress Overview</h2>
+      <div id="subject-list">
+        </div>
+      <button class="add-btn" onclick="addSubject()">Add New Subject</button>
+    </div>
+  </section>
+
+  <aside class="sidebar right-sidebar">
+    
+    <div id="pomodoro-timer" class="widget-card">
+      <h2>Pomodoro Timer</h2>
+      <div style="text-align: center; margin-bottom: 10px;">
+          <label for="session-minutes">Session (min):</label>
+          <input type="number" id="session-minutes" value="25" min="1" max="60" style="width: 50px; padding: 5px; border-radius: 5px; border: 1px solid var(--accent-secondary);">
+      </div>
+      <p id="timer-display" class="big-text" style="font-size: 3em;">25:00</p>
+      <div style="display: flex; justify-content: space-around; margin-top: 15px;">
+          <button id="timer-start-btn" class="control-btn">Start</button>
+          <button id="timer-reset-btn" class="control-btn" style="background-color: var(--text-color);">Reset</button>
+      </div>
+    </div>
+    
+    <div id="weekly-tasks" class="widget-card">
+      <h2> Weekly Tasks</h2>
+      <ul id="weekly-checklist"></ul>
+      <button class="add-btn" onclick="addTask('weekly')">Add Task</button>
+    </div>
+    <div id="monthly-tasks" class="widget-card">
+      <h2> Monthly Goals</h2>
+      <ul id="monthly-checklist"></ul>
+      <button class="add-btn" onclick="addTask('monthly')">Add Goal</button>
+    </div>
+  </aside>
+</main>
+
+<section id="task-detail-page" class="planner-layout">
+  <div class="main-content" style="flex: 1 1 100%;">
+    <div class="content-card">
+      <div class="detail-header">
+        <h2 id="task-detail-title">Task Name History</h2>
+        <button class="back-btn" onclick="closeTaskPage()">Back to Main</button>
+      </div>
+      <div class="history-meta">
+        <p><strong>Days Tracked:</strong> <span id="task-days-passed">0</span></p>
+        <p><strong>Times Completed:</strong> <span id="task-times-done">0</span></p>
+      </div>
+      <div class="progress-container">
+        <p>
+          <span id="task-progress-text">Progress Average: 0%</span>
+          <span id="task-detail-motivation" style="font-style: italic; color: var(--accent-highlight); margin-left: 10px;">Consistency is your strength.</span>
+        </p>
+        <div class="progress-bar-shell"><div id="task-progress-bar" class="progress-fill" style="width: 0%;"></div></div>
+      </div>
+      
+      <h3>Consistency Heatmap (Last 30 Days)</h3>
+      <div class="history-grid-container">
+        <div class="history-header">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="task-history-grid" class="history-grid">
+          </div>
+        <p style="text-align: center; font-style: italic; font-size: 0.9em; margin-top: 10px;">Click a date to manually toggle completion for that day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="subject-detail-page" class="planner-layout">
+  <div class="main-content" style="flex: 1 1 100%;">
+    <div class="content-card">
+      <div class="detail-header">
+        <h2 id="subject-detail-title">Subject Name Progress</h2>
+        <button class="back-btn" onclick="closeSubjectPage()">Back to Main</button>
+      </div>
+      <div id="subject-detail-stats">
+        </div>
+      <div class="chapter-header">
+        <span>Done</span>
+        <span>Chapter/Topic</span>
+        <span>Total Time (min)</span>
+        <span>Time Spent (min)</span>
+        <span>Progress</span>
+        <span></span>
+      </div>
+      <div id="chapter-list">
+        </div>
+      <button class="add-btn" style="margin-top: 15px;" onclick="addChapter()">Add New Chapter</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// === DATE AND TIME UTILITIES ===
+const TODAY = new Date();
+TODAY.setHours(0, 0, 0, 0); 
+
+function formatDate(date) {
+  return date.toISOString().split('T')[0];
+}
+
+function isSameDay(d1, d2) {
+  return d1.getFullYear() === d2.getFullYear() &&
+         d1.getMonth() === d2.getMonth() &&
+         d1.getDate() === d2.getDate();
+}
+
+// === PLANNER DATA ===
+let plannerData = JSON.parse(localStorage.getItem('ultimatePlannerData')) || {
+  dailyTasks: [],
+  weeklyTasks: [],
+  monthlyTasks: [],
+  books: [],
+  pagesRead: 0,
+  pagesReadLastReset: formatDate(new Date()),
+  activeBookId: null,
+  subjects: [],
+};
+
+// Populate with default data if empty 
+if (plannerData.dailyTasks.length === 0) {
+  plannerData.dailyTasks = [
+    { id: 1, text: "Finish Daily Reading", lastCheck: null, history: {}, createdAt: formatDate(TODAY) },
+  ];
+  plannerData.weeklyTasks = [
+    { id: 2, text: "Clean Desk", lastCheck: null, history: {}, createdAt: formatDate(TODAY) }
+  ];
+  plannerData.monthlyTasks = [
+    { id: 3, text: "Review All Notes", lastCheck: null, history: {}, createdAt: formatDate(TODAY) }
+  ];
+  plannerData.books = [
+    { id: 'b1', title: "The Great Gatsby", totalPages: 180, pagesRead: 40 },
+    { id: 'b2', title: "Atomic Habits", totalPages: 300, pagesRead: 0 }
+  ];
+  plannerData.subjects = [
+    { id: 's1', name: 'Calculus I', chapters: [
+      { id: 101, name: 'Limits', totalTime: 120, timeTaken: 90, completed: false },
+      { id: 102, name: 'Derivatives', totalTime: 240, timeTaken: 0, completed: false }
+    ]},
+  ];
+}
+
+let currentTask = null;
+let currentSubjectId = null;
+
+function saveData() {
+  localStorage.setItem('ultimatePlannerData', JSON.stringify(plannerData));
+  updateAllProgress();
+}
+
+// === TASK RESET LOGIC ===
+function resetExpiredTasks() {
+  const now = new Date();
+  let dataChanged = false;
+
+  const getDayStart = (date) => new Date(date).setHours(0, 0, 0, 0);
+  const todayStart = getDayStart(now);
+
+  const resetTask = (task, type) => {
+    if (task.lastCheck) {
+      const lastCheckDate = new Date(task.lastCheck);
+      let needsReset = false;
+
+      if (type === 'daily') {
+        const lastCheckDayStart = getDayStart(lastCheckDate);
+        if (lastCheckDayStart < todayStart) {
+          needsReset = true;
+        }
+      } else if (type === 'weekly') {
+        const currentSunday = new Date(now);
+        currentSunday.setDate(now.getDate() - now.getDay()); 
+        currentSunday.setHours(0, 0, 0, 0);
+
+        if (lastCheckDate.getTime() < currentSunday.getTime()) {
+          needsReset = true;
+        }
+      } else if (type === 'monthly') {
+        if (lastCheckDate.getFullYear() < now.getFullYear() || 
+            (lastCheckDate.getFullYear() === now.getFullYear() && lastCheckDate.getMonth() < now.getMonth())) {
+          needsReset = true;
+        }
+      }
+      
+      if (needsReset) {
+        task.lastCheck = null;
+        dataChanged = true;
+      }
+    }
+  };
+
+  ['daily', 'weekly', 'monthly'].forEach(type => {
+    plannerData[`${type}Tasks`].forEach(task => resetTask(task, type));
+  });
+
+  if (dataChanged) {
+    saveData();
+  }
+}
+
+// === TIME & QUOTE & CALENDAR WIDGETS ===
+function updateTime() {
+  const now = new Date();
+  const timeString = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  document.getElementById('time-display').textContent = timeString;
+}
+
+const quotes = [
+  "You are a work of art, and your mind is your masterpiece.",
+  "Discipline is just choosing between what you want now and what you want most.",
+  "Invest in your development; the ROI is limitless.",
+  "Your success story is being written today, one task at a time.",
+  "Elegance is refusal. Refuse distraction, choose focus.",
+  "The future belongs to those who prepare for it today."
+];
+
+function updateQuote() {
+  const quoteDisplay = document.getElementById('quote-display');
+  const savedQuoteIndex = localStorage.getItem('currentQuoteIndex');
+  let index = savedQuoteIndex ? (parseInt(savedQuoteIndex) + 1) % quotes.length : 0;
+  
+  const lastQuoteUpdate = localStorage.getItem('lastQuoteUpdate');
+  const todayStr = formatDate(new Date());
+
+  if (lastQuoteUpdate !== todayStr) {
+      localStorage.setItem('currentQuoteIndex', index.toString());
+      localStorage.setItem('lastQuoteUpdate', todayStr);
+  } else {
+      index = parseInt(savedQuoteIndex);
+  }
+  
+  quoteDisplay.textContent = quotes[index];
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Sunday, 1 = Monday
+  
+  let html = `<div class="calendar-header">${now.toLocaleString('default', { month: 'long', year: 'numeric' })}</div>`;
+  html += `<div class="calendar-grid">`;
+  
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  dayNames.forEach(name => {
+    html += `<div class="day-name">${name}</div>`;
+  });
+  
+  for (let i = 0; i < firstDayOfMonth; i++) {
+    html += `<div></div>`; 
+  }
+  
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    let classes = 'day-number current-month';
+    if (isSameDay(date, new Date())) {
+      classes += ' today';
+    }
+    html += `<div class="${classes}">${day}</div>`;
+  }
+  
+  html += `</div>`;
+  document.getElementById('calendar-view').innerHTML = html;
+}
+
+// === MOTIVATIONAL HELPERS ===
+function getDailyMotivation(completed, total) {
+  if (total === 0) return 'Add tasks to start your day strong.';
+  const percentage = (completed / total) * 100;
+  if (percentage === 100) return 'Task Mastery! Time for a beautiful reward. 🎉';
+  if (percentage >= 75) return 'Incredible Focus! Almost done, finish strong. 💪';
+  if (percentage >= 50) return 'Halfway Done! The biggest hurdle is behind you. 🥂';
+  if (percentage >= 25) return 'Great start! Build the momentum. 🚀';
+  return 'A perfect day begins with a single completed task.';
+}
+
+function getTaskDetailMotivation(progress) {
+  if (progress === 100) return 'Perfect Consistency! A true commitment to excellence. 💎';
+  if (progress >= 75) return 'High Achiever! This habit is becoming second nature. ✨';
+  if (progress >= 50) return 'Solid Progress! Keep showing up for yourself. 🌟';
+  if (progress >= 25) return 'Good Foundation! Every day counts. 🌱';
+  return 'The journey of a thousand miles begins with a single step.';
+}
+
+function getSubjectMotivation(progress) {
+  if (progress === 100) return 'Mastery Achieved! Time to celebrate. 🎓';
+  if (progress >= 75) return 'Almost There! The finish line is near. 🏁';
+  if (progress >= 50) return 'Halfway Mark! You are unstoppable. 🚀';
+  if (progress >= 25) return 'Great Start! Keep building momentum. 📈';
+  return 'Ready to begin your journey.';
+}
+
+
+// === GENERAL TASK RENDERING AND MANAGEMENT ===
+function isTaskCompleteForPeriod(task, type) {
+  if (!task.lastCheck) return false;
+  const lastCheckDate = new Date(task.lastCheck);
+  const now = new Date();
+
+  if (type === 'daily') {
+    return isSameDay(lastCheckDate, now);
+  } else if (type === 'weekly') {
+    const currentSunday = new Date(now);
+    currentSunday.setDate(now.getDate() - now.getDay()); 
+    currentSunday.setHours(0, 0, 0, 0);
+    const nextSunday = new Date(currentSunday);
+    nextSunday.setDate(currentSunday.getDate() + 7);
+    return lastCheckDate.getTime() >= currentSunday.getTime() && lastCheckDate.getTime() < nextSunday.getTime();
+  } else if (type === 'monthly') {
+    return lastCheckDate.getFullYear() === now.getFullYear() && lastCheckDate.getMonth() === now.getMonth();
+  }
+  return false;
+}
+
+function renderTasks(listName) {
+  const listEl = document.getElementById(`${listName}-checklist`);
+  listEl.innerHTML = '';
+  
+  plannerData[`${listName}Tasks`].forEach(task => {
+    const isCompleted = isTaskCompleteForPeriod(task, listName);
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="task-text-wrapper ${isCompleted ? 'completed' : ''}">
+        <input type="checkbox" ${isCompleted ? 'checked' : ''} 
+               onchange="toggleTask('${listName}', ${task.id}, this.checked)">
+        
+        <span class="task-text" onclick="openTaskPage('${listName}', ${task.id})">
+          <span contenteditable="true" onblur="editTaskText('${listName}', ${task.id}, this.textContent, event)">${task.text}</span>
+        </span>
+      </span>
+      <button class="delete-task-btn" onclick="deleteTask('${listName}', ${task.id})">x</button>
+    `;
+    listEl.appendChild(li);
+  });
+  
+  if (listName === 'daily') updateDailyProgress();
+}
+
+function editTaskText(listName, taskId, newText, event) {
+  event.stopPropagation();
+  const task = plannerData[`${listName}Tasks`].find(t => t.id === taskId);
+  if (task) {
+    task.text = newText;
+    saveData();
+  }
+}
+
+function addTask(listName) {
+  const text = prompt("Enter the new task:");
+  if (text) {
+    const newId = Date.now();
+    plannerData[`${listName}Tasks`].push({ id: newId, text: text, lastCheck: null, history: {}, createdAt: formatDate(new Date()) });
+    saveData();
+    renderTasks(listName);
+  }
+}
+
+function toggleTask(listName, taskId, isChecked) {
+  const task = plannerData[`${listName}Tasks`].find(t => t.id === taskId);
+  if (!task) return;
+  
+  const todayStr = formatDate(new Date());
+  
+  if (isChecked) {
+    task.lastCheck = todayStr;
+    task.history[todayStr] = true;
+  } else {
+    if (task.lastCheck && isSameDay(new Date(task.lastCheck), new Date())) {
+      task.lastCheck = null;
+    }
+    delete task.history[todayStr];
+  }
+  
+  saveData();
+  renderTasks(listName); 
+}
+
+function deleteTask(listName, taskId) {
+  if (!confirm("Are you sure you want to delete this task and its history?")) return;
+  plannerData[`${listName}Tasks`] = plannerData[`${listName}Tasks`].filter(t => t.id !== taskId);
+  saveData();
+  renderTasks(listName);
+}
+
+// === DAILY PROGRESS BAR ===
+function updateDailyProgress() {
+  const tasks = plannerData.dailyTasks;
+  const totalTasks = tasks.length;
+  const completedTasks = tasks.filter(t => isTaskCompleteForPeriod(t, 'daily')).length;
+  const percentage = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+  
+  document.getElementById('daily-progress-text').textContent = `Daily Progress: ${completedTasks}/${totalTasks} Tasks Completed`;
+  document.getElementById('daily-progress-bar').style.width = percentage + '%';
+  
+  document.getElementById('daily-motivation').textContent = getDailyMotivation(completedTasks, totalTasks);
+}
+
+// === TASK DETAIL PAGE (Heatmap Logic) ===
+function openTaskPage(listName, taskId) {
+  currentTask = plannerData[`${listName}Tasks`].find(t => t.id === taskId);
+  if (!currentTask) return;
+  
+  document.getElementById('task-detail-title').textContent = `${currentTask.text} (${listName.toUpperCase()} History)`;
+  
+  document.getElementById('main-page').style.display = 'none';
+  document.getElementById('subject-detail-page').style.display = 'none';
+  document.getElementById('task-detail-page').style.display = 'flex'; 
+  
+  renderTaskHistory();
+}
+
+function closeTaskPage() {
+  currentTask = null;
+  document.getElementById('task-detail-page').style.display = 'none';
+  document.getElementById('main-page').style.display = 'flex';
+  renderTasks('daily');
+  renderTasks('weekly');
+  renderTasks('monthly');
+}
+
+function renderTaskHistory() {
+  const gridEl = document.getElementById('task-history-grid');
+  gridEl.innerHTML = '';
+  if (!currentTask) return;
+  
+  const daysToDisplay = 30; 
+  const today = new Date();
+  const createdAtDate = new Date(currentTask.createdAt);
+
+  let timesDone = 0;
+  let daysTracked = 0;
+  
+  const startDate = new Date(today);
+  startDate.setDate(today.getDate() - daysToDisplay + 1); 
+  
+  const startDayOfWeek = startDate.getDay();
+  for (let i = 0; i < startDayOfWeek; i++) {
+      gridEl.appendChild(document.createElement('div'));
+  }
+
+  for (let i = 0; i < daysToDisplay; i++) {
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + i);
+    
+    const dateStr = formatDate(date);
+    const dayOfMonth = date.getDate();
+    
+    let classes = 'history-day';
+    let isCompleted = false;
+
+    if (date.getTime() > today.getTime()) {
+        classes += ' history-future';
+    } else if (date.getTime() < createdAtDate.getTime()) {
+        classes += ' history-not-done'; 
+        daysTracked++;
+    } else {
+        daysTracked++;
+        isCompleted = currentTask.history[dateStr] || false;
+
+        if (isCompleted) {
+            classes += ' history-done';
+            timesDone++;
+        } else {
+            classes += ' history-not-done';
+        }
+    }
+    
+    const dayEl = document.createElement('div');
+    dayEl.className = classes;
+    dayEl.title = dateStr + (isCompleted ? " (Completed)" : " (Not Done)");
+    dayEl.innerHTML = `<span class="history-day-date">${dayOfMonth}</span>`;
+
+    if (date.getTime() <= today.getTime() && date.getTime() >= createdAtDate.getTime()) {
+        dayEl.onclick = () => toggleHistoryDay(dateStr);
+    }
+    
+    gridEl.appendChild(dayEl);
+  }
+
+  // Update Stats
+  const maxDaysForAverage = daysTracked;
+  const progress = maxDaysForAverage === 0 ? 0 : Math.round((timesDone / maxDaysForAverage) * 100);
+  
+  document.getElementById('task-days-passed').textContent = daysTracked;
+  document.getElementById('task-times-done').textContent = timesDone;
+  
+  document.getElementById('task-progress-text').textContent = `Progress Average: ${progress}%`;
+  document.getElementById('task-progress-bar').style.width = progress + '%';
+  document.getElementById('task-detail-motivation').textContent = getTaskDetailMotivation(progress);
+}
+
+function toggleHistoryDay(dateStr) {
+  if (!currentTask) return;
+  
+  const isChecked = !currentTask.history[dateStr];
+  currentTask.history[dateStr] = isChecked;
+  
+  const todayStr = formatDate(new Date());
+  
+  if (dateStr === todayStr) {
+      if (isChecked) {
+          currentTask.lastCheck = todayStr;
+      } else {
+          currentTask.lastCheck = null;
+      }
+  }
+  
+  saveData();
+  renderTaskHistory(); 
+}
+
+// === PAGES READ TRACKER & TBR (Unchanged) ===
+function resetPagesReadIfNewDay() {
+  const lastReset = plannerData.pagesReadLastReset;
+  if (!isSameDay(new Date(lastReset), new Date())) {
+    plannerData.pagesRead = 0;
+    plannerData.pagesReadLastReset = formatDate(new Date());
+    saveData();
+  }
+}
+
+function getActiveBook() {
+  return plannerData.books.find(b => b.id === plannerData.activeBookId);
+}
+
+function updatePagesDisplay() {
+  const activeBook = getActiveBook();
+  const pagesRead = plannerData.pagesRead;
+  const percentage = (pagesRead / 10) * 100;
+
+  document.getElementById('page-count-display').textContent = pagesRead;
+  document.getElementById('active-book-name').textContent = activeBook ? activeBook.title : 'None Selected';
+
+  document.getElementById('balloon-fill').style.width = percentage + '%';
+  document.getElementById('balloon-count-overlay').textContent = `${pagesRead}/10`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const plusBtn = document.getElementById('plus-pages');
+  const minusBtn = document.getElementById('minus-pages');
+
+  if (plusBtn) {
+    plusBtn.addEventListener('click', () => {
+      const activeBook = getActiveBook();
+      if (!activeBook) {
+        alert("Please select a book from the TBR list first!");
+        return;
+      }
+      activeBook.pagesRead++;
+      plannerData.pagesRead++;
+      saveData();
+      updatePagesDisplay();
+    });
+  }
+
+  if (minusBtn) {
+    minusBtn.addEventListener('click', () => {
+      if (plannerData.pagesRead > 0) {
+        const activeBook = getActiveBook();
+        if (activeBook && activeBook.pagesRead > 0) {
+          activeBook.pagesRead--;
+        }
+        plannerData.pagesRead--;
+        saveData();
+        updatePagesDisplay();
+      }
+    });
+  }
+});
+
+function renderTBR() {
+  const ul = document.getElementById('tbr-items');
+  const select = document.getElementById('active-book-select');
+  ul.innerHTML = '';
+  select.innerHTML = '<option value="">Select Active Book</option>';
+  
+  plannerData.books.forEach(book => {
+    const progressPercent = Math.min(100, Math.round((book.pagesRead / book.totalPages) * 100));
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span style="flex-grow: 1;" contenteditable="true" onblur="editBookDetails('${book.id}', 'title', this.textContent)">${book.title}</span>
+      <div style="flex-basis: 150px; margin-right: 10px;">
+        <div class="progress-bar-shell" style="height: 10px;">
+          <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+        </div>
+      </div>
+      <button class="delete-task-btn" onclick="deleteBook('${book.id}')">x</button>
+    `;
+    ul.appendChild(li);
+    
+    const option = document.createElement('option');
+    option.value = book.id;
+    option.textContent = book.title;
+    if (book.id === plannerData.activeBookId) {
+      option.selected = true;
+    }
+    select.appendChild(option);
+  });
+}
+
+function addBook() {
+  const title = prompt("Enter the book title:");
+  if (!title) return;
+  
+  const totalPages = parseInt(prompt(`Enter the total number of pages for ${title}:`));
+  if (!totalPages || isNaN(totalPages) || totalPages <= 0) {
+    alert("Invalid page count.");
+    return;
+  }
+  
+  const newId = 'b' + Date.now();
+  plannerData.books.push({ id: newId, title: title, totalPages: totalPages, pagesRead: 0 });
+  saveData();
+  renderTBR();
+}
+
+function deleteBook(id) {
+  if (!confirm("Are you sure you want to delete this book?")) return;
+  plannerData.books = plannerData.books.filter(b => b.id !== id);
+  if (plannerData.activeBookId === id) {
+    plannerData.activeBookId = null;
+    plannerData.pagesRead = 0; 
+  }
+  saveData();
+  renderTBR();
+}
+
+function setActiveBook(id) {
+  plannerData.activeBookId = id || null;
+  saveData();
+  updatePagesDisplay();
+}
+
+function editBookDetails(id, field, value) {
+  const book = plannerData.books.find(b => b.id === id);
+  if (book) {
+    if (field === 'title') book.title = value;
+    saveData();
+    renderTBR();
+    updatePagesDisplay();
+  }
+}
+
+// === SUBJECT MANAGEMENT (MAIN PAGE - PERMANENT VISUALIZATION) ===
+
+function calculateSubjectProgress(subject) {
+  const total = subject.chapters.reduce((sum, c) => sum + c.totalTime, 0);
+  const completed = subject.chapters.reduce((sum, c) => sum + (c.completed ? c.totalTime : 0), 0);
+  return total === 0 ? 0 : Math.round((completed / total) * 100);
+}
+
+function renderSubjects() {
+  const listEl = document.getElementById('subject-list');
+  listEl.innerHTML = '';
+  
+  plannerData.subjects.forEach(subject => {
+    const subjectProgress = calculateSubjectProgress(subject);
+    const motivationText = getSubjectMotivation(subjectProgress); 
+    
+    const li = document.createElement('div');
+    li.className = 'subject-item';
+    li.innerHTML = `
+      <span class="subject-name-display" contenteditable="true" onblur="editSubjectName('${subject.id}', this.textContent)">
+        ${subject.name}
+      </span>
+      <div class="subject-progress-area">
+        <div class="progress-bar-shell">
+            <div class="progress-fill" style="width: ${subjectProgress}%;"></div>
+            <span>${subjectProgress}%</span>
+        </div>
+        <span style="font-size:0.8em; font-style:italic; color:var(--accent-highlight); margin-top: 5px; display: block;">
+            ${motivationText}
+        </span>
+      </div>
+      <div class="subject-controls">
+        <a href="#" class="subpage-link" onclick="openSubjectPage('${subject.id}')">Details</a>
+        <button class="delete-task-btn" onclick="deleteSubject('${subject.id}')">x</button>
+      </div>
+    `;
+    listEl.appendChild(li);
+  });
+}
+
+function addSubject() {
+  const name = prompt("Enter the new subject name:");
+  if (name) {
+    const newId = 's' + Date.now();
+    plannerData.subjects.push({ id: newId, name: name, chapters: [] });
+    saveData();
+    renderSubjects();
+  }
+}
+
+function deleteSubject(id) {
+  if (!confirm("Are you sure you want to delete this subject and all its chapters?")) return;
+  plannerData.subjects = plannerData.subjects.filter(s => s.id !== id);
+  saveData();
+  renderSubjects();
+}
+
+function editSubjectName(id, newName) {
+  const subject = plannerData.subjects.find(s => s.id === id);
+  if (subject) {
+    subject.name = newName;
+    saveData();
+    renderSubjects();
+  }
+}
+
+// === SUBJECT DETAIL PAGE ===
+function openSubjectPage(id) {
+  currentSubjectId = id;
+  const subject = plannerData.subjects.find(s => s.id === id);
+  if (!subject) return;
+  
+  document.getElementById('subject-detail-title').textContent = subject.name;
+  
+  document.getElementById('main-page').style.display = 'none';
+  document.getElementById('task-detail-page').style.display = 'none';
+  document.getElementById('subject-detail-page').style.display = 'flex'; 
+  
+  renderChapters(subject);
+  updateSubjectProgressDisplay(subject);
+}
+
+function closeSubjectPage() {
+  currentSubjectId = null;
+  document.getElementById('subject-detail-page').style.display = 'none';
+  document.getElementById('main-page').style.display = 'flex';
+  renderSubjects(); 
+}
+
+function updateSubjectProgressDisplay(subject) {
+  const totalTime = subject.chapters.reduce((sum, c) => sum + c.totalTime, 0);
+  const timeTaken = subject.chapters.reduce((sum, c) => sum + c.timeTaken, 0);
+  const chaptersCompleted = subject.chapters.filter(c => c.completed).length;
+  const totalChapters = subject.chapters.length;
+  
+  const statsEl = document.getElementById('subject-detail-stats');
+  statsEl.innerHTML = `
+    <p><strong>Total Time Commitment:</strong> ${totalTime} minutes</p>
+    <p><strong>Time Spent So Far:</strong> ${timeTaken} minutes</p>
+    <p><strong>Chapters Completed:</strong> ${chaptersCompleted} / ${totalChapters}</p>
+  `;
+}
+
+function renderChapters(subject) {
+  const listEl = document.getElementById('chapter-list');
+  listEl.innerHTML = '';
+  
+  subject.chapters.forEach(chapter => {
+    const chapterProgress = chapter.totalTime === 0 ? 0 : Math.min(100, Math.round((chapter.timeTaken / chapter.totalTime) * 100));
+    
+    const div = document.createElement('div');
+    div.className = 'chapter-item';
+    div.innerHTML = `
+      <input type="checkbox" ${chapter.completed ? 'checked' : ''} onchange="toggleChapterCompletion('${subject.id}', ${chapter.id}, this.checked)">
+      <span class="chapter-name-display" contenteditable="true" onblur="editChapterName('${subject.id}', ${chapter.id}, this.textContent)">${chapter.name}</span>
+      <input type="number" class="time-input" value="${chapter.totalTime}" min="0" max="2000" onblur="editChapterTime('${subject.id}', ${chapter.id}, 'total', this.value)">
+      <input type="number" class="time-input" value="${chapter.timeTaken}" min="0" max="2000" onblur="editChapterTime('${subject.id}', ${chapter.id}, 'taken', this.value)">
+      <div class="progress-bar-shell" style="height:10px; margin: 0;">
+        <div class="progress-fill" style="width: ${chapterProgress}%;"></div>
+      </div>
+      <button class="delete-task-btn" onclick="deleteChapter('${subject.id}', ${chapter.id})">x</button>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function toggleChapterCompletion(subjectId, chapterId, isCompleted) {
+  const subject = plannerData.subjects.find(s => s.id === subjectId);
+  const chapter = subject.chapters.find(c => c.id === chapterId);
+  if (chapter) {
+    chapter.completed = isCompleted;
+    if (isCompleted) {
+      chapter.timeTaken = chapter.totalTime; 
+    }
+    saveData();
+    renderChapters(subject);
+    updateSubjectProgressDisplay(subject);
+  }
+}
+
+function addChapter() {
+  const subject = plannerData.subjects.find(s => s.id === currentSubjectId);
+  const name = prompt("Enter the new chapter name:");
+  if (name && subject) {
+    const newId = Date.now();
+    subject.chapters.push({ id: newId, name: name, totalTime: 120, timeTaken: 0, completed: false }); 
+    saveData();
+    renderChapters(subject);
+    updateSubjectProgressDisplay(subject);
+  }
+}
+
+function editChapterName(subjectId, chapterId, newName) {
+  const subject = plannerData.subjects.find(s => s.id === subjectId);
+  const chapter = subject.chapters.find(c => c.id === chapterId);
+  if (chapter) {
+    chapter.name = newName;
+    saveData();
+  }
+}
+
+function editChapterTime(subjectId, chapterId, field, newValue) {
+  const subject = plannerData.subjects.find(s => s.id === subjectId);
+  const chapter = subject.chapters.find(c => c.id === chapterId);
+  const value = parseInt(newValue);
+  
+  if (chapter && !isNaN(value) && value >= 0) {
+    if (field === 'total') chapter.totalTime = value;
+    if (field === 'taken') chapter.timeTaken = value;
+    
+    if (chapter.completed && chapter.timeTaken < chapter.totalTime) {
+      chapter.completed = false;
+    }
+    
+    saveData();
+    renderChapters(subject);
+    updateSubjectProgressDisplay(subject);
+  } else if (chapter) {
+      renderChapters(subject);
+  }
+}
+
+function deleteChapter(subjectId, chapterId) {
+  const subject = plannerData.subjects.find(s => s.id === subjectId);
+  if (confirm("Are you sure you want to delete this chapter?")) {
+    subject.chapters = subject.chapters.filter(c => c.id !== chapterId);
+    saveData();
+    renderChapters(subject);
+    updateSubjectProgressDisplay(subject);
+  }
+}
+
+
+// === POMODORO TIMER FUNCTIONALITY (Unchanged) ===
+let timerInterval;
+let timeRemaining = 0;
+let isRunning = false;
+
+const timerDisplay = document.getElementById('timer-display');
+const startBtn = document.getElementById('timer-start-btn');
+const resetBtn = document.getElementById('timer-reset-btn');
+const sessionInput = document.getElementById('session-minutes');
+
+function formatTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function updateTimerDisplay() {
+    if (timerDisplay) {
+        timerDisplay.textContent = formatTime(timeRemaining);
+    }
+}
+
+function setTimer() {
+    if (isRunning && timerInterval) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        if (startBtn) startBtn.textContent = 'Start';
+    }
+    
+    if (!sessionInput) return;
+
+    let minutes = parseInt(sessionInput.value);
+    if (isNaN(minutes) || minutes <= 0) {
+        minutes = 25;
+        sessionInput.value = 25;
+    }
+    
+    timeRemaining = minutes * 60;
+    updateTimerDisplay();
+}
+
+function startPauseTimer() {
+    if (!startBtn) return;
+    
+    if (timeRemaining === 0) {
+        setTimer(); 
+    }
+    
+    if (isRunning) {
+        clearInterval(timerInterval);
+        startBtn.textContent = 'Resume';
+        isRunning = false;
+    } else {
+        isRunning = true;
+        startBtn.textContent = 'Pause';
+        
+        timerInterval = setInterval(() => {
+            if (timeRemaining > 0) {
+                timeRemaining--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.textContent = 'Start';
+                if (timerDisplay) timerDisplay.textContent = "DONE!";
+                
+                alert("Pomodoro Session Complete! Take a well-deserved break.");
+                
+                setTimer(); 
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    isRunning = false;
+    if (startBtn) startBtn.textContent = 'Start';
+    setTimer(); 
+}
+
+
+// === INITIALIZATION ===
+function updateAllProgress() {
+  updateDailyProgress();
+  renderSubjects();
+}
+
+function init() {
+  updateTime();
+  updateQuote();
+  setInterval(updateTime, 1000);
+  
+  renderCalendar();
+  
+  resetExpiredTasks();
+  resetPagesReadIfNewDay();
+  
+  renderTasks('daily');
+  renderTasks('weekly');
+  renderTasks('monthly');
+  renderTBR();
+  renderSubjects();
+  updatePagesDisplay();
+
+  setTimer(); 
+  if (startBtn) startBtn.addEventListener('click', startPauseTimer);
+  if (resetBtn) resetBtn.addEventListener('click', resetTimer);
+  if (sessionInput) sessionInput.addEventListener('change', setTimer);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
